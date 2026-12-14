@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  /* Gruvbox Dark (default) */
+  --bg-canvas: #282828;
+  --bg-surface: #3c3836;
+  --bg-elevated: #504945;
+  --bg-subtle: #32302f;
+  --border-subtle: #504945;
+  --border-strong: #665c54;
+  --text-primary: #ebdbb2;
+  --text-secondary: #a89984;
+  --text-muted: #928374;
+  --accent: #fabd2f;
+  --accent-hover: #f9c94e;
+  --accent-ink: #282828;
+  --accent-soft: rgba(250, 189, 47, 0.14);
+  --accent-text: #fabd2f;
+}
+
+.light {
+  /* Gruvbox Light (optional toggle in Settings) */
+  --bg-canvas: #fbf1c7;
+  --bg-surface: #f2e5bc;
+  --bg-elevated: #ebdbb2;
+  --bg-subtle: #f2e5bc;
+  --border-subtle: #d5c4a1;
+  --border-strong: #bdae93;
+  --text-primary: #3c3836;
+  --text-secondary: #504945;
+  --text-muted: #7c6f64;
+  --accent: #b57614;
+  --accent-hover: #9d650f;
+  --accent-ink: #fbf1c7;
+  --accent-soft: rgba(181, 118, 20, 0.14);
+  --accent-text: #b57614;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

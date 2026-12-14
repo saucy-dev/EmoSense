@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hinemo_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hinemo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hinemo_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hinemo_emotion}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - hinemo_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hinemo} -d ${POSTGRES_DB:-hinemo_emotion}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        INSTALL_ML: ${INSTALL_ML:-false}
+    container_name: hinemo_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hinemo}:${POSTGRES_PASSWORD:-hinemo_dev_password}@postgres:5432/${POSTGRES_DB:-hinemo_emotion}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      MODEL_DIR: /app/model
+      MODEL_VERSION: ${MODEL_VERSION:-hinemo-fusion-v1}
+      FUSION_ALPHA_LEXICAL: ${FUSION_ALPHA_LEXICAL:-0.53}
+      FUSION_WEIGHT_XLMR: ${FUSION_WEIGHT_XLMR:-0.47}
+      ML_ENABLED: ${ML_ENABLED:-false}
+      MAX_UPLOAD_SIZE_BYTES: ${MAX_UPLOAD_SIZE_BYTES:-10485760}
+      MAX_CSV_ROWS: ${MAX_CSV_ROWS:-50000}
+      STAGED_UPLOAD_TTL_SECONDS: ${STAGED_UPLOAD_TTL_SECONDS:-3600}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount model artifacts read-only so 1.11 GB weights are never copied into Docker build context
+      - ./xlmr:/app/model/xlmr:ro
+      - ./lexical_branch.joblib:/app/model/lexical_branch.joblib:ro
+      - ./metadata.json:/app/model/metadata.json:ro
+      - ./metrics.json:/app/model/metrics.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
+    container_name: hinemo_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  hinemo_postgres_data:

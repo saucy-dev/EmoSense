@@ -1,0 +1,37 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Environment variables
+.env
+.env*.local
+backend/.env
+frontend/.env.local
+
+# Python & ML environments
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.db
+*.sqlite*
+*.tsbuildinfo
+.vercel/
+
+# Large ML model weights (do not commit 1.11GB safetensors)
+xlmr/model.safetensors
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.joblib
+*.npz
+
+# OS & editor files
+.DS_Store
+Thumbs.db

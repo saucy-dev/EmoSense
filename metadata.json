@@ -1,0 +1,48 @@
+{
+  "model_name": "HinEmo lexical-contextual fusion",
+  "base_transformer": "FacebookAI/xlm-roberta-base",
+  "labels": [
+    "anger",
+    "disgust",
+    "joy",
+    "sadness"
+  ],
+  "fusion_alpha_lexical": 0.53,
+  "fusion_weight_xlmr": 0.47,
+  "max_length": 128,
+  "batch_size": 16,
+  "epochs": 3,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "seed": 42,
+  "frozen_module": "XLM-R embeddings",
+  "trainable_parameter_share_percent": 30.8035,
+  "lexical": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "word_min_df": 2,
+    "word_max_features": 300000,
+    "char_ngram_range": [
+      2,
+      5
+    ],
+    "char_min_df": 3,
+    "char_max_features": 250000,
+    "char_weight": 0.6,
+    "char_analyzer": "char",
+    "logistic_regression_C": 3,
+    "logistic_regression_max_iter": 1200,
+    "tfidf_use_idf": true,
+    "tfidf_smooth_idf": true,
+    "tfidf_norm": "l2"
+  },
+  "data_rows": {
+    "train": 32321,
+    "validation": 6926,
+    "test": 6926
+  },
+  "reproducibility_note": "Final lexical analyzer and some TF-IDF defaults were not preserved in the original workspace; see notebook notes. This is a reconstruction of documented settings.",
+  "test_split_note": "Test split had prior exploratory exposure during the research project."
+}
